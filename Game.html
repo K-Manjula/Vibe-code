@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Happy Birthday, FrogMan!</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            text-align: center;
+            background-color: #ffe0f0;
+            color: #ff69b4;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+        }
+        .container {
+            background-color: #fff;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            margin-top: 50px;
+            position: relative;
+            z-index: 1;
+        }
+        h1 {
+            color: #ff1493;
+            font-size: 3em;
+            margin-bottom: 10px;
+            animation: bounce 0.5s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+        p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #8a2be2;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #9932cc;
+        }
+        .falling-item {
+            position: absolute;
+            top: -50px;
+            font-size: 2em;
+            animation: fall linear infinite;
+            z-index: 0;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        #gameArea {
+            margin-top: 20px;
+            border: 2px dashed #ff69b4;
+            padding: 20px;
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nostalgia-item {
+            font-size: 3em;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .nostalgia-item:hover {
+            transform: scale(1.2);
+        }
+        #message {
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #008000;
+        }
+        .hidden-gem {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        #gem1:hover + #hiddenMessage1 { display: block; }
+        #gem2:hover + #hiddenMessage2 { display: block; }
+        #gem3:hover + #hiddenMessage3 { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Happy Birthday, FrogMan!</h1>
+        <p>Get ready for a trip down memory lane and some birthday fun!</p>
+        <button onclick="startGame()">Start the Nostalgia Quest!</button>
+        <div id="gameArea">
+            <p id="instruction">Click on the nostalgic items as they appear!</p>
+        </div>
+        <p id="message"></p>
+    </div>
+
+    <!-- Hidden Gems -->
+    <div id="gem1" style="position: fixed; top: 10px; left: 10px; font-size: 0.5em; opacity: 0;">&#127874;</div>
+    <div id="hiddenMessage1" class="hidden-gem" style="top: 30px; left: 10px;">
+        "Remember that time we tried to bake a cake and it exploded?"
+    </div>
+
+    <div id="gem2" style="position: fixed; bottom: 10px; right: 10px; font-size: 0.5em; opacity: 0;">&#127873;</div>
+    <div id="hiddenMessage2" class="hidden-gem" style="bottom: 30px; right: 10px;">
+        "Only FrogMan would remember this secret spot!"
+    </div>
+
+    <div id="gem3" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.5em; opacity: 0;">&#127881;</div>
+    <div id="hiddenMessage3" class="hidden-gem" style="top: calc(50% + 20px); left: 50%; transform: translateX(-50%);">
+        "Look behind you! Just kidding, but this gem is for your eagle eyes!"
+    </div>
+
+
+    <script>
+        const birthdayBoyName = "FrogMan"; // Customize this!
+        const gameArea = document.getElementById('gameArea');
+        const instruction = document.getElementById('instruction');
+        const messageDisplay = document.getElementById('message');
+        const nostalgicItems = ['📺', '💾', '📞', '📻', '👾', '🏎️', '🏀', '🧸', '🚀', '🎸', '🚲', '🕹️', '🍬', '🎯'];
+        let score = 0;
+        let gameInterval;
+        let itemFallInterval;
+        let fallingItems = [];
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function createFallingItem() {
+            const item = document.createElement('div');
+            item.classList.add('falling-item');
+            item.innerHTML = nostalgicItems[getRandomInt(0, nostalgicItems.length - 1)];
+            item.style.left = getRandomInt(0, window.innerWidth - 50) + 'px';
+            item.style.animationDuration = getRandomInt(5, 15) + 's';
+            document.body.appendChild(item);
+            fallingItems.push(item);
+            item.addEventListener('animationend', () => {
+                item.remove();
+                fallingItems = fallingItems.filter(i => i !== item);
+            });
+        }
+
+        function startGame() {
+            score = 0;
+            messageDisplay.textContent = '';
+            instruction.textContent = 'Click on the nostalgic items as they appear!';
+            gameArea.innerHTML = ''; // Clear previous items
+
+            // Start falling items
+            if (itemFallInterval) clearInterval(itemFallInterval);
+            fallingItems.forEach(item => item.remove());
+            fallingItems = [];
+            itemFallInterval = setInterval(createFallingItem, 1000);
+
+            let itemsCount = 0;
+            const maxItems = 15; // Number of items to appear in the game
+
+            gameInterval = setInterval(() => {
+                if (itemsCount >= maxItems) {
+                    endGame();
+                    return;
+                }
+
+                const item = document.createElement('span');
+                item.classList.add('nostalgia-item');
+                item.textContent = nostalgicItems[getRandomInt(0, nostalgicItems.length - 1)];
+                item.style.position = 'absolute';
+                item.style.left = getRandomInt(10, 90) + '%';
+                item.style.top = getRandomInt(10, 90) + '%';
+                item.onclick = () => {
+                    score++;
+                    item.remove();
+                    updateMessage();
+                };
+                gameArea.appendChild(item);
+                itemsCount++;
+
+                // Remove item after a short delay if not clicked
+                setTimeout(() => {
+                    if (gameArea.contains(item)) {
+                        item.remove();
+                    }
+                }, 2000); // Items disappear after 2 seconds
+            }, 1500); // New item appears every 1.5 seconds
+        }
+
+        function updateMessage() {
+            messageDisplay.textContent = `Score: ${score}! Keep going, ${birthdayBoyName}!`;
+        }
+
+        function endGame() {
+            clearInterval(gameInterval);
+            clearInterval(itemFallInterval);
+            fallingItems.forEach(item => item.remove());
+            gameArea.innerHTML = `<p>Game Over! You scored ${score} nostalgic points, ${birthdayBoyName}! <br> Thanks for playing!</p>`;
+            if (score > 5) {
+                messageDisplay.textContent = `Wow, ${birthdayBoyName}, you're a true nostalgia master!`;
+            } else {
+                messageDisplay.textContent = `Good effort, ${birthdayBoyName}! Maybe another trip down memory lane is needed!`;
+            }
+        }
+
+        // Initially replace placeholder name
+        document.addEventListener('DOMContentLoaded', () => {
+            const elements = document.querySelectorAll('h1, p');
+            elements.forEach(el => {
+                if (el.innerHTML.includes('[Birthday Boy\'s Name]')) {
+                    el.innerHTML = el.innerHTML.replace(/\[Birthday Boy's Name\]/g, birthdayBoyName);
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
